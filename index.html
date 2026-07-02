@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Apoorva's Post-Workout Check-In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b1730;
+    --bg1:#241b3f;
+    --bg2:#3a1e4d;
+    --pink:#ff5d8f;
+    --lime:#c8ff5c;
+    --lilac:#c9b6ff;
+    --card:#2c2249;
+    --white:#fdfbff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Poppins',sans-serif;
+    background:radial-gradient(circle at 20% 0%, var(--bg2), var(--bg1) 60%);
+    color:var(--white);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    overflow-x:hidden;
+  }
+  .stage{
+    width:100%;
+    max-width:420px;
+    position:relative;
+  }
+  .tracker{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .rep{
+    width:34px;height:34px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.08);
+    border:2px solid rgba(255,255,255,0.18);
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;
+    transition:all .35s ease;
+  }
+  .rep.done{
+    background:var(--lime);
+    border-color:var(--lime);
+    color:var(--ink);
+    transform:scale(1.08);
+  }
+  .rep.active{
+    border-color:var(--pink);
+    box-shadow:0 0 0 4px rgba(255,93,143,0.2);
+  }
+  .card{
+    background:var(--card);
+    border-radius:28px;
+    padding:34px 26px 30px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-60px;right:-60px;
+    width:160px;height:160px;
+    background:var(--pink);
+    filter:blur(60px);
+    opacity:0.35;
+    border-radius:50%;
+  }
+  .eyebrow{
+    font-family:'Baloo 2',sans-serif;
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--lilac);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Baloo 2',sans-serif;
+    font-size:26px;
+    line-height:1.25;
+    margin:0 0 28px;
+    font-weight:700;
+    position:relative;
+  }
+  .options{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    position:relative;
+  }
+  button.opt{
+    flex:1;
+    font-family:'Baloo 2',sans-serif;
+    font-size:18px;
+    font-weight:700;
+    padding:16px 10px;
+    border-radius:16px;
+    border:none;
+    cursor:pointer;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  button.opt:active{transform:scale(0.95);}
+  .yes{background:var(--lime);color:var(--ink);}
+  .no{background:transparent;color:var(--white);border:2px solid rgba(255,255,255,0.35)!important;}
+  .yes:hover,.no:hover{filter:brightness(1.08);}
+
+  /* Popup */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(10,6,20,0.65);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+    opacity:0;pointer-events:none;
+    transition:opacity .25s ease;
+    z-index:10;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .popup{
+    background:var(--white);
+    color:var(--ink);
+    border-radius:24px;
+    padding:30px 24px;
+    max-width:360px;
+    text-align:center;
+    transform:translateY(20px) scale(0.9);
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .overlay.show .popup{transform:translateY(0) scale(1);}
+  .popup .emoji{font-size:40px;margin-bottom:8px;display:block;}
+  .popup p{
+    font-family:'Baloo 2',sans-serif;
+    font-size:19px;
+    font-weight:700;
+    line-height:1.4;
+    margin:0 0 22px;
+  }
+  .popup button{
+    font-family:'Poppins',sans-serif;
+    font-weight:600;
+    background:var(--pink);
+    color:var(--white);
+    border:none;
+    border-radius:14px;
+    padding:12px 26px;
+    font-size:15px;
+    cursor:pointer;
+  }
+
+  /* Final screen */
+  .final{display:none;text-align:center;}
+  .final .heart{font-size:52px;animation:pulse 1.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
+  .final h2{font-family:'Baloo 2',sans-serif;font-size:26px;margin:14px 0 10px;}
+  .final p{font-size:15px;line-height:1.6;color:var(--lilac);margin:0 0 22px;}
+  .final .cta{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    background:var(--lime);
+    color:var(--ink);
+    border:none;
+    border-radius:16px;
+    padding:14px 28px;
+    font-size:16px;
+    cursor:pointer;
+  }
+  .confetti{
+    position:absolute;
+    top:-10px;
+    font-size:18px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(420px) rotate(360deg); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="tracker" id="tracker"></div>
+
+  <div class="card" id="quizCard">
+    <div class="eyebrow" id="eyebrow">Set 1 of 5</div>
+    <h1 id="question">Did you crush your strength session today?</h1>
+    <div class="options">
+      <button class="opt yes" id="btnYes">Yes</button>
+      <button class="opt no" id="btnNo">No</button>
+    </div>
+  </div>
+
+  <div class="card final" id="finalCard">
+    <span class="heart">❤️</span>
+    <h2>Love you, Apoorva</h2>
+    <p>Now reach home, eat your post-workout food, and take some rest. You did amazing today 💪😘</p>
+    <button class="cta" onclick="location.reload()">Send hugs 🤗</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="popup">
+    <span class="emoji" id="popupEmoji">🎉</span>
+    <p id="popupText"></p>
+    <button id="popupNext">Next</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Did you crush your strength session today?",
+    yesLabel: "Yes", noLabel: "No",
+    yes: { emoji: "🔥", text: "I knew you'd rock it today! That trainer better keep up with you." },
+    no:  { emoji: "🦸‍♀️", text: "Not your fault — it's the trainer's. You can casually swing a 12kg kettlebell like it's a handbag. Superwoman doesn't miss reps, she just chooses when to grace us." }
+  },
+  {
+    q: "Do you have a 6-pack now?",
+    yesLabel: "I have a 6-pack 💪", noLabel: "Not yet",
+    yes: { emoji: "🕵️‍♀️", text: "Amazing that you think so... but I'm going to need proof. Screenshots or it didn't happen." },
+    no:  { emoji: "😂", text: "Honestly? I thought so too. Glad you didn't lie." }
+  },
+  {
+    q: "Does Dinesh have gym knowledge?",
+    yesLabel: "Yes", noLabel: "No",
+    yes: { emoji: "🙏", text: "FINALLY. Someone said it out loud. Dinesh has been waiting years for this validation." },
+    no:  { emoji: "😢", text: "Every time you say no, somewhere Dinesh sheds a single tear. Honestly, easier if you just say yes next time." }
+  },
+  {
+    q: "Are you feeling stronger already?",
+    yesLabel: "Yes", noLabel: "Not really",
+    yes: { emoji: "💪", text: "That's my girl. Getting stronger every single day, one kettlebell at a time." },
+    no:  { emoji: "🐢", text: "Rome wasn't built in a day. You're still unstoppable, don't you worry." }
+  },
+  {
+    q: "Did you sweat like it was monsoon season?",
+    yesLabel: "Yes", noLabel: "Barely",
+    yes: { emoji: "📜", text: "That's basically a certificate of hard work. Frame it." },
+    no:  { emoji: "🦸‍♀️", text: "Barely broke a sweat and still call it a workout? Superwoman confirmed, no cap." }
+  }
+];
+
+let current = 0;
+const tracker = document.getElementById('tracker');
+const eyebrow = document.getElementById('eyebrow');
+const questionEl = document.getElementById('question');
+const btnYes = document.getElementById('btnYes');
+const btnNo = document.getElementById('btnNo');
+const overlay = document.getElementById('overlay');
+const popupEmoji = document.getElementById('popupEmoji');
+const popupText = document.getElementById('popupText');
+const popupNext = document.getElementById('popupNext');
+const quizCard = document.getElementById('quizCard');
+const finalCard = document.getElementById('finalCard');
+
+function buildTracker(){
+  tracker.innerHTML = '';
+  questions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'rep';
+    dot.textContent = '🏋️';
+    dot.id = 'rep-' + i;
+    tracker.appendChild(dot);
+  });
+}
+buildTracker();
+
+function renderQuestion(){
+  const item = questions[current];
+  eyebrow.textContent = `Set ${current + 1} of ${questions.length}`;
+  questionEl.textContent = item.q;
+  btnYes.textContent = item.yesLabel;
+  btnNo.textContent = item.noLabel;
+  document.querySelectorAll('.rep').forEach((d, i) => {
+    d.classList.toggle('active', i === current);
+    d.classList.toggle('done', i < current);
+  });
+}
+renderQuestion();
+
+function showPopup(kind){
+  const item = questions[current][kind];
+  popupEmoji.textContent = item.emoji;
+  popupText.textContent = item.text;
+  overlay.classList.add('show');
+  document.getElementById('rep-' + current).classList.add('done');
+}
+
+btnYes.addEventListener('click', () => showPopup('yes'));
+btnNo.addEventListener('click', () => showPopup('no'));
+
+popupNext.addEventListener('click', () => {
+  overlay.classList.remove('show');
+  current++;
+  if (current < questions.length) {
+    setTimeout(renderQuestion, 200);
+  } else {
+    setTimeout(() => {
+      quizCard.style.display = 'none';
+      finalCard.style.display = 'block';
+      launchConfetti();
+    }, 200);
+  }
+});
+
+function launchConfetti(){
+  const emojis = ['🎉','💪','❤️','✨','🏋️‍♀️'];
+  for (let i = 0; i < 24; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    c.style.left = Math.random() * 100 + '%';
+    c.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+    c.style.animationDelay = (Math.random() * 0.4) + 's';
+    document.querySelector('.stage').appendChild(c);
+    setTimeout(() => c.remove(), 3600);
+  }
+}
+</script>
+</body>
+</html>
